@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Calorías</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🍽️ Contador de Calorías</h1>
+            <p class="subtitle">Tu asistente nutricional personal</p>
+        </header>
+
+        <!-- Paso 1: Datos Personales -->
+        <section id="step-personal" class="step active">
+            <h2>📊 Tus Datos Personales</h2>
+            <div class="form-group">
+                <label for="peso">Peso (kg)</label>
+                <input type="number" id="peso" placeholder="Ej: 70" min="30" max="300" step="0.1">
+            </div>
+            <div class="form-group">
+                <label for="estatura">Estatura (cm)</label>
+                <input type="number" id="estatura" placeholder="Ej: 175" min="100" max="250">
+            </div>
+            <div class="form-group">
+                <label for="edad">Edad (años)</label>
+                <input type="number" id="edad" placeholder="Ej: 25" min="15" max="100">
+            </div>
+            <div class="form-group">
+                <label for="sexo">Sexo</label>
+                <select id="sexo">
+                    <option value="hombre">Hombre</option>
+                    <option value="mujer">Mujer</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="actividad">Nivel de Actividad</label>
+                <select id="actividad">
+                    <option value="1.2">Sedentario (poco o nada de ejercicio)</option>
+                    <option value="1.375">Ligero (1-3 días/semana)</option>
+                    <option value="1.55" selected>Moderado (3-5 días/semana)</option>
+                    <option value="1.725">Activo (6-7 días/semana)</option>
+                    <option value="1.9">Muy activo (2 veces al día)</option>
+                </select>
+            </div>
+            <button class="btn primary" onclick="guardarDatosPersonales()">Continuar →</button>
+        </section>
+
+        <!-- Paso 2: Objetivo -->
+        <section id="step-objetivo" class="step">
+            <h2>🎯 Tu Objetivo</h2>
+            <div class="objetivo-cards">
+                <div class="objetivo-card" onclick="seleccionarObjetivo('deficit')">
+                    <span class="objetivo-icon">📉</span>
+                    <h3>Déficit</h3>
+                    <p>Perder grasa corporal</p>
+                    <small>-500 kcal/día</small>
+                </div>
+                <div class="objetivo-card" onclick="seleccionarObjetivo('mantenimiento')">
+                    <span class="objetivo-icon">⚖️</span>
+                    <h3>Mantenimiento</h3>
+                    <p>Mantener tu peso actual</p>
+                    <small>0 kcal ajuste</small>
+                </div>
+                <div class="objetivo-card" onclick="seleccionarObjetivo('bulking')">
+                    <span class="objetivo-icon">💪</span>
+                    <h3>Bulking</h3>
+                    <p>Ganar masa muscular</p>
+                    <small>+300-500 kcal/día</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- Paso 3: Dashboard Principal -->
+        <section id="step-dashboard" class="step">
+            <!-- Resumen de Calorías -->
+            <div class="dashboard-header">
+                <div class="user-info">
+                    <span id="user-objetivo-badge" class="badge"></span>
+                    <button class="btn-small" onclick="editarPerfil()">✏️ Editar Perfil</button>
+                </div>
+                <div class="calories-summary">
+                    <div class="calorie-circle">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            <path id="circle-progress" class="circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        </svg>
+                        <div class="calorie-text">
+                            <span id="calorias-consumidas">0</span>
+                            <span class="calorie-divider">/</span>
+                            <span id="calorias-objetivo">2000</span>
+                            <span class="calorie-unit">kcal</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="macros-summary">
+                    <div class="macro-item protein">
+                        <span class="macro-label">Proteína</span>
+                        <div class="macro-bar">
+                            <div id="protein-bar" class="macro-fill"></div>
+                        </div>
+                        <span class="macro-value"><span id="protein-actual">0</span>/<span id="protein-objetivo">150</span>g</span>
+                    </div>
+                    <div class="macro-item carbs">
+                        <span class="macro-label">Carbohidratos</span>
+                        <div class="macro-bar">
+                            <div id="carbs-bar" class="macro-fill"></div>
+                        </div>
+                        <span class="macro-value"><span id="carbs-actual">0</span>/<span id="carbs-objetivo">200</span>g</span>
+                    </div>
+                    <div class="macro-item fat">
+                        <span class="macro-label">Grasas</span>
+                        <div class="macro-bar">
+                            <div id="fat-bar" class="macro-fill"></div>
+                        </div>
+                        <span class="macro-value"><span id="fat-actual">0</span>/<span id="fat-objetivo">65</span>g</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selector de Alimentos -->
+            <div class="food-selector">
+                <h3>🍴 Agregar Alimento</h3>
+                <div class="food-tabs">
+                    <button class="tab-btn active" onclick="cambiarTab('genericos')">Genéricos</button>
+                    <button class="tab-btn" onclick="cambiarTab('basicos')">Básicos</button>
+                    <button class="tab-btn" onclick="cambiarTab('procesados')">Procesados</button>
+                </div>
+
+                <div class="food-search">
+                    <input type="text" id="buscar-alimento" placeholder="Buscar alimento..." oninput="filtrarAlimentos()">
+                </div>
+
+                <div id="food-list" class="food-list">
+                    <!-- Los alimentos se cargan dinámicamente -->
+                </div>
+
+                <div id="food-input" class="food-input hidden">
+                    <div class="selected-food">
+                        <span id="selected-food-name">Alimento seleccionado</span>
+                        <button class="btn-cancel" onclick="cancelarSeleccion()">✕</button>
+                    </div>
+                    <div class="quantity-input">
+                        <label for="cantidad">Cantidad:</label>
+                        <input type="number" id="cantidad" value="100" min="1">
+                        <select id="unidad">
+                            <option value="g">gramos</option>
+                            <option value="ml">ml</option>
+                            <option value="unidad">unidad(es)</option>
+                            <option value="porcion">porción</option>
+                        </select>
+                    </div>
+                    <div class="food-preview">
+                        <div class="preview-item"><span>Calorías:</span> <span id="preview-cal">0</span> kcal</div>
+                        <div class="preview-item"><span>Proteína:</span> <span id="preview-prot">0</span>g</div>
+                        <div class="preview-item"><span>Carbos:</span> <span id="preview-carb">0</span>g</div>
+                        <div class="preview-item"><span>Grasas:</span> <span id="preview-fat">0</span>g</div>
+                    </div>
+                    <div class="meal-selector">
+                        <label>Comida:</label>
+                        <select id="comida-tipo">
+                            <option value="desayuno">🌅 Desayuno</option>
+                            <option value="almuerzo">☀️ Almuerzo</option>
+                            <option value="cena">🌙 Cena</option>
+                            <option value="snack">🍎 Snack</option>
+                        </select>
+                    </div>
+                    <button class="btn primary" onclick="agregarAlimento()">+ Agregar</button>
+                </div>
+            </div>
+
+            <!-- Comidas del Día -->
+            <div class="meals-section">
+                <h3>📋 Comidas de Hoy</h3>
+                <div class="meals-container">
+                    <div class="meal-group">
+                        <h4>🌅 Desayuno</h4>
+                        <div id="meal-desayuno" class="meal-items"></div>
+                        <div class="meal-subtotal" id="subtotal-desayuno">0 kcal</div>
+                    </div>
+                    <div class="meal-group">
+                        <h4>☀️ Almuerzo</h4>
+                        <div id="meal-almuerzo" class="meal-items"></div>
+                        <div class="meal-subtotal" id="subtotal-almuerzo">0 kcal</div>
+                    </div>
+                    <div class="meal-group">
+                        <h4>🌙 Cena</h4>
+                        <div id="meal-cena" class="meal-items"></div>
+                        <div class="meal-subtotal" id="subtotal-cena">0 kcal</div>
+                    </div>
+                    <div class="meal-group">
+                        <h4>🍎 Snacks</h4>
+                        <div id="meal-snack" class="meal-items"></div>
+                        <div class="meal-subtotal" id="subtotal-snack">0 kcal</div>
+                    </div>
+                </div>
+                <button class="btn secondary" onclick="obtenerTips()">💡 Obtener Tips y Recomendaciones</button>
+                <button class="btn danger" onclick="reiniciarDia()">🔄 Reiniciar Día</button>
+            </div>
+
+            <!-- Tips Section -->
+            <div id="tips-section" class="tips-section hidden">
+                <h3>💡 Tips y Recomendaciones</h3>
+                <div id="tips-content" class="tips-content"></div>
+            </div>
+
+            <!-- Agregar Alimento Personalizado -->
+            <div class="custom-food-section">
+                <h3>➕ Agregar Alimento Personalizado</h3>
+                <button class="btn secondary" onclick="mostrarFormularioPersonalizado()">Agregar nuevo alimento procesado</button>
+                <div id="custom-food-form" class="custom-form hidden">
+                    <div class="form-group">
+                        <label>Nombre del alimento</label>
+                        <input type="text" id="custom-nombre" placeholder="Ej: Galletas Marías">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Calorías (por 100g)</label>
+                            <input type="number" id="custom-calorias" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Proteína (g)</label>
+                            <input type="number" id="custom-proteina" placeholder="0" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Carbohidratos (g)</label>
+                            <input type="number" id="custom-carbos" placeholder="0" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Grasas (g)</label>
+                            <input type="number" id="custom-grasas" placeholder="0" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tamaño porción (g)</label>
+                        <input type="number" id="custom-porcion" placeholder="100">
+                    </div>
+                    <button class="btn primary" onclick="guardarAlimentoPersonalizado()">Guardar Alimento</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>Hecho con ❤️ para tu salud</p>
+        </footer>
+    </div>
+
+    <script src="alimentos.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
